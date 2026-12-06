@@ -11,15 +11,15 @@ concurrency:
 
 env:
   CARGO_TERM_COLOR: always
-  GITOXIDE_REBASE_SIGNING_NAME: ${{ vars.GITOXIDE_REBASE_SIGNING_NAME }}
-  GITOXIDE_REBASE_SIGNING_EMAIL: ${{ vars.GITOXIDE_REBASE_SIGNING_EMAIL }}
+  GITOXIDE_REBASE_SIGNING_NAME: ${{ vars.ANALOGSEA_CI_COMMIT_SIGNING_NAME }}
+  GITOXIDE_REBASE_SIGNING_EMAIL: ${{ vars.ANALOGSEA_CI_COMMIT_SIGNING_EMAIL }}
   GITOXIDE_REBASE_KEEP_COMMITTER_EMAILS: ${{ vars.GITOXIDE_REBASE_KEEP_COMMITTER_EMAILS }}
 
 jobs:
   # Normalizing and checking run Cargo on upstream's tree, which can run upstream-controlled
   # code (`.cargo/config.toml`), so this job has no secrets and only reads the repository.
   prepare:
-    if: github.repository == 'iExalt/gitoxide' && github.ref == 'refs/heads/dev' && github.actor == 'iExalt'
+    if: github.repository == 'analogsea/gitoxide' && github.ref == 'refs/heads/dev' && github.actor == 'iExalt'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -106,13 +106,13 @@ jobs:
       - name: Verify the replay and sign every new commit
         run: '"$REBASE_NODE" "$RUNNER_TEMP/rebase-dev.mjs" sign'
         env:
-          GITOXIDE_REBASE_SSH_SIGNING_KEY: ${{ secrets.GITOXIDE_REBASE_SSH_SIGNING_KEY }}
+          GITOXIDE_REBASE_SSH_SIGNING_KEY: ${{ secrets.ANALOGSEA_CI_SSH_SIGNING_KEY }}
       # GITHUB_TOKEN cannot push commits that change workflow files, and the candidate's do.
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: candidate-token
         with:
-          client-id: ${{ vars.GITOXIDE_SYNC_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GITOXIDE_SYNC_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.ANALOGSEA_FORK_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ANALOGSEA_FORK_SYNC_APP_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
           permission-workflows: write
@@ -134,8 +134,8 @@ jobs:
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: token
         with:
-          client-id: ${{ vars.GITOXIDE_SYNC_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GITOXIDE_SYNC_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.ANALOGSEA_FORK_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ANALOGSEA_FORK_SYNC_APP_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
           permission-workflows: write

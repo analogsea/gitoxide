@@ -14,7 +14,7 @@ test('sync reads upstream and updates only the mirror without force', async () =
   await sync(github, { info() {} });
   assert.deepEqual(calls, [
     { owner: 'GitoxideLabs', repo: 'gitoxide', branch: 'main' },
-    { owner: 'iExalt', repo: 'gitoxide', ref: 'heads/upstream/main', sha: 'upstream-tip', force: false },
+    { owner: 'analogsea', repo: 'gitoxide', ref: 'heads/upstream/main', sha: 'upstream-tip', force: false },
   ]);
 });
 
