@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'iExalt/gitoxide' && github.ref == 'refs/heads/dev' && vars.GITOXIDE_SYNC_APP_CLIENT_ID != ''
+    if: github.repository == 'analogsea/gitoxide' && github.ref == 'refs/heads/dev' && vars.ANALOGSEA_FORK_SYNC_APP_CLIENT_ID != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -25,8 +25,8 @@ jobs:
       - uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
         id: token
         with:
-          client-id: ${{ vars.GITOXIDE_SYNC_APP_CLIENT_ID }}
-          private-key: ${{ secrets.GITOXIDE_SYNC_APP_PRIVATE_KEY }}
+          client-id: ${{ vars.ANALOGSEA_FORK_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.ANALOGSEA_FORK_SYNC_APP_PRIVATE_KEY }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
           permission-workflows: write

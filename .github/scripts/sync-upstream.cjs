@@ -4,7 +4,7 @@ module.exports = async function sync(github, core) {
   });
   // GitHub rejects non-fast-forwards atomically; never rewrite a diverged mirror.
   await github.rest.git.updateRef({
-    owner: 'iExalt', repo: 'gitoxide', ref: 'heads/upstream/main',
+    owner: 'analogsea', repo: 'gitoxide', ref: 'heads/upstream/main',
     sha: source.commit.sha, force: false,
   });
   core.info(`upstream/main matches GitoxideLabs/gitoxide:main at ${source.commit.sha}`);

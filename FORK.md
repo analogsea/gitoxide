@@ -8,9 +8,9 @@ iteration-speed and release work in progress, with its measurements.
 
 ## Branches and upstream updates
 
-`origin` is <https://github.com/iExalt/gitoxide>; `upstream` is
+`origin` is <https://github.com/analogsea/gitoxide>; `upstream` is
 <https://github.com/GitoxideLabs/gitoxide>. `dev` is the fork's default and integration branch.
-Open development PRs against `iExalt/gitoxide:dev`, and rebase-merge them after checks
+Open development PRs against `analogsea/gitoxide:dev`, and rebase-merge them after checks
 and review; the repository allows no other merge method, so `dev` stays linear. Preserve upstream history, copyright notices, and licenses.
 
 Acyclic uses `main`; this fork follows Paseo's `dev` and `upstream/main` convention.
@@ -78,8 +78,8 @@ It alone holds the signing key, `actions: write`, `checks: read` and the App tok
    commits must be on the remote branches. Both bases must be normalized commits, the old one in
    `dev`. The replay must map one to one onto `dev`'s commits with the same authors and messages.
    It then rebuilds the normalized commit and every replayed commit with their original author,
-   timestamps and exact message bytes, signs them with the SSH key in
-   `GITOXIDE_REBASE_SSH_SIGNING_KEY`, and verifies each signature against the public key pinned in
+   timestamps and exact message bytes, signs them with the shared SSH key in
+   `ANALOGSEA_CI_SSH_SIGNING_KEY`, and verifies each signature against the public key pinned in
    the script. It applies the fixup again itself and requires the prepared tree, so the prepare
    job's checks still hold. It then adds the signed release-boundary commit, which changes only
    `release-please-config.json` (see [Fork releases](#fork-releases)). GitHub marks a commit
@@ -148,7 +148,7 @@ normalizer needs the Rust toolchain, since it builds `qa`; its commit differs fr
 in its committer and date, so its tree and every conflict are the same.
 
 ```sh
-git clone https://github.com/iExalt/gitoxide.git gitoxide-repro
+git clone https://github.com/analogsea/gitoxide.git gitoxide-repro
 cd gitoxide-repro
 git fetch origin "$DEV_SHA" "$UPSTREAM_SHA" "$RESOLUTIONS_SHA"
 git checkout --detach "$DEV_SHA"
@@ -164,7 +164,7 @@ conflicted `Cargo.lock` rather than merging it by hand. Then export the complete
 separate checkout of the resolution branch, review the diff, and push it:
 
 ```sh
-git clone --branch rebase-resolutions https://github.com/iExalt/gitoxide.git ../gitoxide-resolutions
+git clone --branch rebase-resolutions https://github.com/analogsea/gitoxide.git ../gitoxide-resolutions
 mise exec -- node .github/scripts/rebase-dev.mjs export ../gitoxide-resolutions
 git -C ../gitoxide-resolutions add schema.json resolutions
 git -C ../gitoxide-resolutions commit -m "chore(gix): record rebase resolutions"
@@ -310,35 +310,33 @@ workflow by dispatch. Remove that label by hand only if the tag already exists.
 
 ### GitHub App setup
 
-Install a release GitHub App on **iExalt/gitoxide** with repository Contents,
-Pull requests, and Issues read/write permissions. Set repository variable
-`GITOXIDE_RELEASE_APP_CLIENT_ID` and repository Actions secret
-`GITOXIDE_RELEASE_APP_PRIVATE_KEY`. The workflow scopes its installation token to
-this repository and those permissions. No credentials are copied from acyclic or
-Paseo. The job is skipped until the client ID is configured; a missing or invalid
-private key then fails visibly. Repository workflow permissions remain read-only.
+Grant **analogsea/gitoxide** access to the organization release App and its
+Actions variable `ANALOGSEA_RELEASE_APP_CLIENT_ID` and secret
+`ANALOGSEA_RELEASE_APP_PRIVATE_KEY`. The workflow scopes the installation token to
+this repository with Contents, Pull requests, and Issues read/write permissions.
+The job skips when the client ID is unavailable. A missing or invalid private key
+fails the job. Repository workflow permissions remain read-only.
 
 The App token matters: PRs opened with the default `GITHUB_TOKEN` do not normally
 trigger PR CI. Once configured, verify an App-created release PR actually gets
 both fork checks before declaring release automation live. See the
 [release-please action documentation](https://github.com/googleapis/release-please-action#github-credentials).
 
-The mirror uses a separate sync App, following Paseo's pattern. Install it on
-**iExalt/gitoxide** with Contents and Workflows read/write permissions; upstream
-commits can change workflow files, which the default `GITHUB_TOKEN` cannot update.
-Set variable `GITOXIDE_SYNC_APP_CLIENT_ID` and secret
-`GITOXIDE_SYNC_APP_PRIVATE_KEY`. Its token is scoped to this repository and those
-permissions. Without the client ID, sync is skipped; an invalid key fails visibly.
+Grant **analogsea/gitoxide** access to the organization fork-sync App and its
+Actions variable `ANALOGSEA_FORK_SYNC_APP_CLIENT_ID` and secret
+`ANALOGSEA_FORK_SYNC_APP_PRIVATE_KEY`. The token is scoped to this repository with
+Contents and Workflows read/write permissions. Upstream commits can change
+workflow files, which the default `GITHUB_TOKEN` cannot update. Sync skips when
+the client ID is unavailable. An invalid private key fails the job.
 The mirror necessarily contains upstream workflows as data; keep their push
 filters under review during updates. Scheduled workflows run from default `dev`.
-Do not reuse another repository's App credentials without explicitly configuring
-and authorizing this installation.
 
 `rebase-dev.yml` pushes with the same sync App, which the `dev` ruleset may bypass. It also needs
-secret `GITOXIDE_REBASE_SSH_SIGNING_KEY`, an ed25519 private key whose public key is pinned in
-`.github/scripts/rebase-dev.mjs` and registered as a signing key on the owner's GitHub account,
-and variables `GITOXIDE_REBASE_SIGNING_NAME`, `GITOXIDE_REBASE_SIGNING_EMAIL` and
-`GITOXIDE_REBASE_KEEP_COMMITTER_EMAILS` (comma-separated). Every email in them must be a verified
+organization secret `ANALOGSEA_CI_SSH_SIGNING_KEY`. The corresponding public key is pinned in
+`.github/scripts/rebase-dev.mjs` and registered as a signing key on the owner's GitHub account.
+The organization variables `ANALOGSEA_CI_COMMIT_SIGNING_NAME` and
+`ANALOGSEA_CI_COMMIT_SIGNING_EMAIL` set the signer identity. The repository variable
+`GITOXIDE_REBASE_KEEP_COMMITTER_EMAILS` holds a comma-separated list. Each email must be a verified
 email of that account, or GitHub won't mark the replayed commits verified. The
 `rebase-resolutions` branch must exist, holding at least `schema.json`.
 
@@ -349,7 +347,7 @@ pointing at their release commit after `dev` is rebased:
 
 ```toml
 [dependencies]
-gix = { git = "https://github.com/iExalt/gitoxide", tag = "gitoxide-fork-v0.1.0" }
+gix = { git = "https://github.com/analogsea/gitoxide", tag = "gitoxide-fork-v0.1.0" }
 ```
 
 Keep the features required by acyclic; this example does not select its backend
@@ -361,8 +359,8 @@ where its version requirement matches the fork version, which upstream's numberi
 
 ```toml
 [patch.crates-io]
-gix = { git = "https://github.com/iExalt/gitoxide", tag = "gitoxide-fork-v0.1.0" }
-gix-hash = { git = "https://github.com/iExalt/gitoxide", tag = "gitoxide-fork-v0.1.0" }
+gix = { git = "https://github.com/analogsea/gitoxide", tag = "gitoxide-fork-v0.1.0" }
+gix-hash = { git = "https://github.com/analogsea/gitoxide", tag = "gitoxide-fork-v0.1.0" }
 ```
 
 `gix-hash` is illustrative, not a complete patch list. Inspect `cargo tree -d` and
@@ -427,7 +425,7 @@ certificates with `rcgen` and serves them with `rustls`, both unix-only developm
 no C code to the build. The longest tests wait for a stall to be given up on, about three seconds each, and run in parallel.
 
 Full QA, final runtime receipts, review, and the infrastructure merge are tracked
-in [fork PR #1](https://github.com/iExalt/gitoxide/pull/1). At that time, the checks were
+in [fork PR #1](https://github.com/analogsea/gitoxide/pull/1). At that time, the checks were
 `Fork QA` and `Fork MSRV`; `Fork CI required` has since replaced them as the merge gate. At setup, the repository had no branch
 protection or rulesets; no required human approval was bypassed. The App checklist
 above remains separate from passing CI: installation-token workflow execution

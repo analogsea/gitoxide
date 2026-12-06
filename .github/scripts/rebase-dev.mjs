@@ -48,7 +48,7 @@ const POLL_INTERVAL_MS = 30 * 1000;
 // GitHub's web merges commit as GitHub and carry GitHub's signature, which no replay can keep.
 const WEB_FLOW_EMAIL = 'noreply@github.com';
 export const SIGNING_PUBLIC_KEY =
-  'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJaetmY9mmMk+vBc6ZPxUFWb79Qh6B55pwUT4lsDj2Vi gitoxide fork rebase signing';
+  'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILWi0rl4yGSodMVLQy3l1re6OOnU+TZ6zU4ArBpvfB5w';
 
 // Commits and rebases start detached auto-maintenance, whose rerere-gc task takes
 // MERGE_RR.lock and races the next pick's rerere, failing it with "Unable to create

@@ -549,7 +549,7 @@ test('the workflow keeps upstream-controlled code away from every credential', (
   const text = readFileSync(new URL('../workflows/rebase-dev.yml', import.meta.url), 'utf8');
   assert.match(text, /^on:\n  workflow_dispatch:\n\n/m);
   assert.match(text, /^permissions: \{\}$/m);
-  assert.match(text, /github\.repository == 'iExalt\/gitoxide' && github\.ref == 'refs\/heads\/dev' && github\.actor == 'iExalt'/);
+  assert.match(text, /github\.repository == 'analogsea\/gitoxide' && github\.ref == 'refs\/heads\/dev' && github\.actor == 'iExalt'/);
   const prepareJob = text.slice(text.indexOf('\n  prepare:\n'), text.indexOf('\n  publish:\n'));
   const publishJob = text.slice(text.indexOf('\n  publish:\n'));
   assert.match(prepareJob, /permissions:\n {6}contents: read\n {4}steps:/, 'the prepare job only reads');
@@ -565,7 +565,7 @@ test('the workflow keeps upstream-controlled code away from every credential', (
   const order = commands.map((command) => index(new RegExp(`rebase-dev\\.mjs"? ${command}'?$`, 'm')));
   assert.deepEqual(order, [...order].sort((a, b) => a - b), 'steps run in order');
   const sign = order[commands.indexOf('sign')];
-  assert.equal(index(/secrets\.GITOXIDE_REBASE_SSH_SIGNING_KEY/), sign, 'only the sign step sees the signing key');
+  assert.equal(index(/secrets\.ANALOGSEA_CI_SSH_SIGNING_KEY/), sign, 'only the sign step sees the signing key');
   assert.equal(index(/steps\.candidate-token\.outputs\.token/), order[commands.indexOf('candidate')]);
   assert.equal(index(/steps\.token\.outputs\.token/), order[commands.indexOf('publish')], 'only the publish step sees the publish token');
   const tokenIndex = index(/id: token$/m);
